@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD to random hex}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shop"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      SHOP_TOKEN: ${SHOP_TOKEN:?Set SHOP_TOKEN}
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db/shop
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:
